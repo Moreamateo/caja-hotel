@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caja del Hotel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: mostrador de recepción — una columna ancha para el vuelto (lo más usado) y dos tarjetas de apoyo al costado */
+:root{
+  --bg:#eef1f0; --surface:#ffffff; --sunk:#f4f6f5; --fg:#16302b; --muted:#5d716c; --line:#d5dddb;
+  --accent:#0f5c4d; --accent-fg:#ffffff; --brass:#b07d2b; --brass-soft:#f5ead6;
+  --good:#1d7a45; --bad:#b3372b; --bad-soft:#fbe7e4;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Manrope", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1716; --surface:#16211f; --sunk:#111b19; --fg:#e4ecea; --muted:#93a6a1; --line:#293935;
+  --accent:#4fb39b; --accent-fg:#06201a; --brass:#e0b062; --brass-soft:#2c2414;
+  --good:#5cc98a; --bad:#ef7d70; --bad-soft:#3a1a16; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1716; --surface:#16211f; --sunk:#111b19; --fg:#e4ecea; --muted:#93a6a1; --line:#293935;
+  --accent:#4fb39b; --accent-fg:#06201a; --brass:#e0b062; --brass-soft:#2c2414;
+  --good:#5cc98a; --bad:#ef7d70; --bad-soft:#3a1a16; color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.1rem);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 small{display:block;font-family:var(--body);font-size:.85rem;font-weight:500;color:var(--muted);letter-spacing:0}
+.cur{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+select,input{font:inherit;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+select{width:auto}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input{font-variant-numeric:tabular-nums;font-weight:600;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.side{display:flex;flex-direction:column;gap:20px;min-width:0}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card h2{font-family:var(--display);font-size:1.25rem;margin:0}
+.card h2 span{display:block;font-family:var(--body);font-size:.82rem;font-weight:500;color:var(--muted)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:5px;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;min-width:0}
+.field{position:relative}
+.field .pre,.field .suf{position:absolute;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;pointer-events:none}
+.field .pre{left:11px}.field .suf{right:11px}
+.field.has-pre input{padding-left:calc(14px + var(--prew,1ch))}
+.field.has-suf input{padding-right:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--sunk);color:var(--fg);border-radius:999px;padding:5px 12px;font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.big{border-radius:12px;padding:18px;background:var(--brass-soft);display:flex;flex-direction:column;gap:2px}
+.big .k{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--brass)}
+.big .v{font-family:var(--display);font-size:clamp(2rem,6vw,2.8rem);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;overflow-wrap:anywhere}
+.big.bad{background:var(--bad-soft)}.big.bad .k,.big.bad .v{color:var(--bad)}
+.big .note{font-size:.85rem;color:var(--muted)}
+.lines{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.lines div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.lines div span:first-child{color:var(--muted)}
+.lines div b{font-weight:700;text-align:right}
+.lines .total{font-size:1.08rem}.lines .total span:first-child{color:var(--fg);font-weight:700}
+.denoms{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.den{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-variant-numeric:tabular-nums;background:var(--sunk)}
+.den .q{font-family:var(--display);font-weight:700;font-size:1.15rem;color:var(--accent)}
+.den .t{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.den .a{font-weight:700}
+.sub{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0}
+.primary{background:var(--accent);color:var(--accent-fg);border:0;border-radius:9px;padding:10px 14px;font-weight:700}
+.primary:hover{filter:brightness(1.08)}
+.ghost{background:none;border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:9px 12px;font-weight:600}
+.ghost:hover{color:var(--fg);border-color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.hint{font-size:.82rem;color:var(--muted);margin:0}
+.ex{font-size:.75rem;font-weight:600;color:var(--brass);background:var(--brass-soft);border-radius:999px;padding:2px 9px;align-self:flex-start}
+hr{border:0;border-top:1px dashed var(--line);margin:0;width:100%}
+@media (prefers-reduced-motion:no-preference){.big .v{transition:color .2s}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Caja del Hotel<small>Vueltos, porcentajes y cuentas de estadía</small></h1>
+    <div class="cur">
+      <label for="moneda" style="text-transform:none;letter-spacing:0;font-size:.85rem">Moneda</label>
+      <select id="moneda"></select>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- VUELTO -->
+    <section class="card" aria-labelledby="h-vuelto">
+      <h2 id="h-vuelto">Vuelto<span>Cuánto devolver y con qué billetes</span></h2>
+      <div class="row">
+        <label for="v-total">Total a cobrar<div class="field has-pre"><span class="pre cs"></span><input id="v-total" inputmode="decimal" autocomplete="off"></div></label>
+        <label for="v-paga">El cliente paga con<div class="field has-pre"><span class="pre cs"></span><input id="v-paga" inputmode="decimal" autocomplete="off"></div></label>
+      </div>
+      <div>
+        <p class="sub" style="margin-bottom:6px">Pagos rápidos</p>
+        <div class="chips" id="v-quick"></div>
+      </div>
+      <div class="big" id="v-big"><span class="k" id="v-k">Vuelto</span><span class="v" id="v-v">—</span><span class="note" id="v-note"></span></div>
+      <div id="v-break-wrap">
+        <p class="sub" style="margin-bottom:8px">Entregar así</p>
+        <div class="denoms" id="v-break"></div>
+        <p class="hint" id="v-rest" hidden></p>
+      </div>
+      <div class="actions"><button class="ghost" id="v-clear" type="button">Limpiar</button></div>
+    </section>
+
+    <div class="side">
+      <!-- PORCENTAJES -->
+      <section class="card" aria-labelledby="h-pct">
+        <h2 id="h-pct">Porcentajes<span>Propinas, descuentos, recargos e impuestos</span></h2>
+        <div class="row">
+          <label for="p-monto">Monto<div class="field has-pre"><span class="pre cs"></span><input id="p-monto" inputmode="decimal" autocomplete="off"></div></label>
+          <label for="p-pct">Porcentaje<div class="field has-suf"><input id="p-pct" inputmode="decimal" autocomplete="off"><span class="suf">%</span></div></label>
+        </div>
+        <div class="chips" id="p-chips"></div>
+        <div class="lines">
+          <div><span id="p-l1">El 10% es</span><b id="p-r1">—</b></div>
+          <div><span>Monto + %</span><b id="p-r2">—</b></div>
+          <div><span>Monto − %</span><b id="p-r3">—</b></div>
+          <div><span>Sin el % (si ya lo incluye)</span><b id="p-r4">—</b></div>
+        </div>
+        <hr>
+        <p class="sub">¿Qué porcentaje es?</p>
+        <div class="row">
+          <label for="q-a">Parte<div class="field has-pre"><span class="pre cs"></span><input id="q-a" inputmode="decimal" autocomplete="off"></div></label>
+          <label for="q-b">del total<div class="field has-pre"><span class="pre cs"></span><input id="q-b" inputmode="decimal" autocomplete="off"></div></label>
+        </div>
+        <div class="lines"><div class="total"><span>Es el</span><b id="q-r">—</b></div></div>
+      </section>
+
+      <!-- ESTADÍA -->
+      <section class="card" aria-labelledby="h-est">
+        <h2 id="h-est">Cuenta de estadía<span>Noches, descuento, impuesto y seña</span></h2>
+        <span class="ex" id="ex-tag">Datos de ejemplo</span>
+        <div class="row">
+          <label for="e-tarifa">Tarifa por noche<div class="field has-pre"><span class="pre cs"></span><input id="e-tarifa" inputmode="decimal" autocomplete="off"></div></label>
+          <label for="e-noches">Noches<input id="e-noches" inputmode="numeric" autocomplete="off"></label>
+          <label for="e-extras">Extras (bar, cochera…)<div class="field has-pre"><span class="pre cs"></span><input id="e-extras" inputmode="decimal" autocomplete="off"></div></label>
+        </div>
+        <div class="row">
+          <label for="e-desc">Descuento<div class="field has-suf"><input id="e-desc" inputmode="decimal" autocomplete="off"><span class="suf">%</span></div></label>
+          <label for="e-imp">Impuesto / recargo<div class="field has-suf"><input id="e-imp" inputmode="decimal" autocomplete="off"><span class="suf">%</span></div></label>
+          <label for="e-sena">Seña ya pagada<div class="field has-pre"><span class="pre cs"></span><input id="e-sena" inputmode="decimal" autocomplete="off"></div></label>
+        </div>
+        <div class="lines">
+          <div><span id="e-l-sub">Alojamiento</span><b id="e-sub">—</b></div>
+          <div><span>Extras</span><b id="e-ext">—</b></div>
+          <div><span id="e-l-desc">Descuento</span><b id="e-dsc">—</b></div>
+          <div><span id="e-l-imp">Impuesto / recargo</span><b id="e-tax">—</b></div>
+          <div><span>Total de la estadía</span><b id="e-tot">—</b></div>
+          <div><span>Seña</span><b id="e-sen">—</b></div>
+          <div class="total"><span>Saldo a cobrar</span><b id="e-sal">—</b></div>
+        </div>
+        <p class="hint">El descuento se aplica primero y el impuesto se calcula sobre el monto ya descontado.</p>
+        <div class="actions"><button class="primary" id="e-cobrar" type="button">Cobrar saldo en Vuelto</button></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const MONEDAS={
+  ARS:{n:"Peso argentino",s:"$",loc:"es-AR",d:0,bills:[20000,10000,2000,1000,500,200,100],coins:[50,20,10]},
+  CLP:{n:"Peso chileno",s:"$",loc:"es-CL",d:0,bills:[20000,10000,5000,2000,1000],coins:[500,100,50,10]},
+  UYU:{n:"Peso uruguayo",s:"$",loc:"es-UY",d:0,bills:[2000,1000,500,200,100,50,20],coins:[10,5,2,1]},
+  COP:{n:"Peso colombiano",s:"$",loc:"es-CO",d:0,bills:[100000,50000,20000,10000,5000,2000],coins:[1000,500,200,100,50]},
+  MXN:{n:"Peso mexicano",s:"$",loc:"es-MX",d:2,bills:[1000,500,200,100,50,20],coins:[10,5,2,1,.5]},
+  PEN:{n:"Sol peruano",s:"S/",loc:"es-PE",d:2,bills:[200,100,50,20,10],coins:[5,2,1,.5,.2,.1]},
+  BOB:{n:"Boliviano",s:"Bs",loc:"es-BO",d:2,bills:[200,100,50,20,10],coins:[5,2,1,.5,.2,.1]},
+  PYG:{n:"Guaraní",s:"₲",loc:"es-PY",d:0,bills:[100000,50000,20000,10000,5000,2000],coins:[1000,500,100,50]},
+  USD:{n:"Dólar",s:"US$",loc:"es-US",d:2,bills:[100,50,20,10,5,1],coins:[.25,.1,.05,.01]},
+  EUR:{n:"Euro",s:"€",loc:"es-ES",d:2,bills:[500,200,100,50,20,10,5],coins:[2,1,.5,.2,.1,.05,.02,.01]}
+};
+const $=id=>document.getElementById(id);
+let cur="ARS";
+try{const s=localStorage.getItem("caja-moneda");if(s&&MONEDAS[s])cur=s}catch(e){}
+
+// Acepta "12.500", "12500,50", "12,500.50", "1.250,5"
+function num(str){
+  let s=String(str||"").replace(/[^\d.,-]/g,"");
+  if(!s)return NaN;
+  const lc=s.lastIndexOf(","),ld=s.lastIndexOf(".");
+  if(lc>-1&&ld>-1){const dec=lc>ld?",":".";const th=dec===","?".":",";s=s.split(th).join("").replace(dec,".")}
+  else if(lc>-1){ s=/^\d{1,3}(,\d{3})+$/.test(s)&&MONEDAS[cur].d===0?s.replace(/,/g,""):s.replace(",",".")}
+  else if(ld>-1){ if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"")}
+  return parseFloat(s);
+}
+const val=id=>{const n=num($(id).value);return isFinite(n)?n:0};
+function money(n){const m=MONEDAS[cur];
+  const sign=n<0?"−":"";
+  return sign+m.s+" "+Math.abs(n).toLocaleString(m.loc,{minimumFractionDigits:m.d,maximumFractionDigits:m.d})}
+function denomLabel(v){const m=MONEDAS[cur];return m.s+" "+v.toLocaleString(m.loc,{maximumFractionDigits:2})}
+const pctFmt=n=>n.toLocaleString(MONEDAS[cur].loc,{maximumFractionDigits:2})+"%";
+const roundCur=n=>{const f=10**MONEDAS[cur].d;return Math.round(n*f)/f};
+
+/* ---------- Vuelto ---------- */
+function vuelto(){
+  const m=MONEDAS[cur],total=roundCur(val("v-total")),paga=roundCur(val("v-paga"));
+  const big=$("v-big"),f=10**m.d;
+  renderQuick(total);
+  $("v-break").innerHTML="";$("v-rest").hidden=true;$("v-break-wrap").hidden=true;
+  big.classList.remove("bad");
+  if(!total&&!paga){$("v-k").textContent="Vuelto";$("v-v").textContent="—";$("v-note").textContent="Cargá el total y con cuánto paga el cliente.";return}
+  if(!paga){$("v-k").textContent="Vuelto";$("v-v").textContent="—";$("v-note").textContent="Falta con cuánto paga el cliente.";return}
+  const diff=Math.round((paga-total)*f);
+  if(diff<0){big.classList.add("bad");$("v-k").textContent="Falta cobrar";$("v-v").textContent=money(-diff/f);$("v-note").textContent="El pago no alcanza para cubrir el total.";return}
+  $("v-k").textContent="Vuelto";$("v-v").textContent=money(diff/f);
+  if(diff===0){$("v-note").textContent="Pago justo, no hay vuelto.";return}
+  $("v-note").textContent="Paga "+money(paga)+" por un total de "+money(total)+".";
+  let rest=diff;
+  const all=[...m.bills.map(v=>[v,"billete"]),...m.coins.map(v=>[v,"moneda"])];
+  for(const [v,t] of all){const u=Math.round(v*f);const q=Math.floor(rest/u);if(q>0){rest-=q*u;
+    const d=document.createElement("div");d.className="den";
+    d.innerHTML=`<div><div class="a">${denomLabel(v)}</div><div class="t">${t}${q>1?"s":""}</div></div><div class="q">×${q}</div>`;
+    $("v-break").appendChild(d)}}
+  $("v-break-wrap").hidden=false;
+  if(rest>0){$("v-rest").hidden=false;$("v-rest").textContent="Quedan "+money(rest/f)+" que no se pueden dar con billetes ni monedas comunes. Redondeá o compensalo con el cliente."}
+}
+function renderQuick(total){
+  const m=MONEDAS[cur],box=$("v-quick");box.innerHTML="";
+  if(!total){const p=document.createElement("p");p.className="hint";p.textContent="Aparecen cuando cargás el total.";box.appendChild(p);return}
+  const set=new Set([total]);
+  for(const b of [...m.bills].reverse()){const c=roundCur(Math.ceil(total/b-1e-9)*b);if(c>=total)set.add(c);if(set.size>=6)break}
+  [...set].sort((a,b)=>a-b).slice(0,6).forEach(a=>{
+    const b=document.createElement("button");b.type="button";b.className="chip"+(roundCur(val("v-paga"))===a?" on":"");
+    b.textContent=a===total?"Justo":money(a);
+    b.onclick=()=>{$("v-paga").value=fmtIn(a);vuelto()};box.appendChild(b)});
+}
+const fmtIn=n=>n.toLocaleString(MONEDAS[cur].loc,{maximumFractionDigits:MONEDAS[cur].d,useGrouping:true});
+
+/* ---------- Porcentajes ---------- */
+const PCTS=[5,10,15,20,21,25,50];
+function renderPctChips(){const box=$("p-chips");box.innerHTML="";const p=val("p-pct");
+  PCTS.forEach(v=>{const b=document.createElement("button");b.type="button";b.className="chip"+(p===v?" on":"");b.textContent=v+"%";
+    b.onclick=()=>{$("p-pct").value=String(v);porcentajes()};box.appendChild(b)})}
+function porcentajes(){
+  renderPctChips();
+  const m=val("p-monto"),p=val("p-pct");
+  $("p-l1").textContent="El "+pctFmt(p)+" es";
+  if(!$("p-monto").value){["p-r1","p-r2","p-r3","p-r4"].forEach(i=>$(i).textContent="—")}
+  else{const part=m*p/100;
+    $("p-r1").textContent=money(part);$("p-r2").textContent=money(m+part);$("p-r3").textContent=money(m-part);
+    $("p-r4").textContent=money(m/(1+p/100))+"  (el % era "+money(m-m/(1+p/100))+")";}
+  const a=val("q-a"),b=val("q-b");
+  $("q-r").textContent=b?pctFmt(a/b*100):"—";
+}
+
+/* ---------- Estadía ---------- */
+let saldo=0;
+function estadia(){
+  const t=val("e-tarifa"),n=val("e-noches"),x=val("e-extras"),d=val("e-desc"),i=val("e-imp"),s=val("e-sena");
+  const sub=t*n,base=sub+x,dsc=base*d/100,tax=(base-dsc)*i/100,tot=roundCur(base-dsc+tax);
+  saldo=roundCur(tot-s);
+  $("e-l-sub").textContent="Alojamiento ("+n.toLocaleString(MONEDAS[cur].loc)+" noche"+(n===1?"":"s")+" × "+money(t)+")";
+  $("e-l-desc").textContent="Descuento ("+pctFmt(d)+")";
+  $("e-l-imp").textContent="Impuesto / recargo ("+pctFmt(i)+")";
+  $("e-sub").textContent=money(sub);$("e-ext").textContent=money(x);
+  $("e-dsc").textContent=dsc?money(-dsc):money(0);$("e-tax").textContent=money(tax);
+  $("e-tot").textContent=money(tot);$("e-sen").textContent=s?money(-s):money(0);
+  $("e-sal").textContent=money(saldo);
+  $("e-sal").style.color=saldo<0?"var(--bad)":"";
+}
+
+/* ---------- Moneda y eventos ---------- */
+function setCur(c){cur=c;try{localStorage.setItem("caja-moneda",c)}catch(e){}
+  const s=MONEDAS[c].s;document.querySelectorAll(".cs").forEach(e=>e.textContent=s);
+  document.querySelectorAll(".has-pre").forEach(e=>e.style.setProperty("--prew",(s.length+.6)+"ch"));
+  all()}
+function all(){vuelto();porcentajes();estadia()}
+
+const sel=$("moneda");
+Object.entries(MONEDAS).forEach(([k,m])=>{const o=document.createElement("option");o.value=k;o.textContent=k+" · "+m.n;sel.appendChild(o)});
+sel.value=cur;sel.onchange=()=>setCur(sel.value);
+
+["v-total","v-paga"].forEach(i=>$(i).addEventListener("input",vuelto));
+["p-monto","p-pct","q-a","q-b"].forEach(i=>$(i).addEventListener("input",porcentajes));
+["e-tarifa","e-noches","e-extras","e-desc","e-imp","e-sena"].forEach(i=>$(i).addEventListener("input",()=>{$("ex-tag").hidden=true;estadia()}));
+$("v-clear").onclick=()=>{$("v-total").value="";$("v-paga").value="";vuelto();$("v-total").focus()};
+$("e-cobrar").onclick=()=>{$("v-total").value=fmtIn(Math.max(saldo,0));$("v-paga").value="";vuelto();
+  $("v-paga").focus();$("h-vuelto").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
+
+// Ejemplo inicial (en pesos argentinos; editá cualquier campo)
+$("v-total").value="37.800";$("v-paga").value="50.000";
+$("p-monto").value="45.000";$("p-pct").value="10";
+$("q-a").value="9.000";$("q-b").value="60.000";
+$("e-tarifa").value="42.000";$("e-noches").value="3";$("e-extras").value="8.500";
+$("e-desc").value="10";$("e-imp").value="21";$("e-sena").value="40.000";
+setCur(cur);
+</script>
+</body>
+</html>
